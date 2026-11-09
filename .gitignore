@@ -22,6 +22,8 @@ __pycache__/
 data/
 datasets/
 images/
+CheXpert/
+CheXlocalize/
 *.dcm
 
 # Trained / pretrained model files
@@ -31,13 +33,15 @@ images/
 *.safetensors
 *.onnx
 
+# Allow generated experimental results
+!results/
+!results/**
+results/**/sample_manifest.csv
+
 # Large experiment logs
 logs/
 runs/
 wandb/
-
-# Keep demonstration results and figures
-# results/ is deliberately NOT ignored
 
 # OS files
 .DS_Store

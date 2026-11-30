@@ -32,11 +32,21 @@ CheXlocalize/
 *.ckpt
 *.safetensors
 *.onnx
+checkpoints/
 
 # Allow generated experimental results
 !results/
 !results/**
 results/**/sample_manifest.csv
+results/**/class_auroc.csv
+results/**/focus_classes.json
+results/**/evaluation_config.json
+results/**/evaluation_complete.ok
+results/**/evaluation_manifest.csv
+results/**/high_low_metrics.csv
+results/**/macro_metrics.csv
+results/**/per_class_metrics.csv
+results/**/per_image_metrics.csv
 
 # Large experiment logs
 logs/

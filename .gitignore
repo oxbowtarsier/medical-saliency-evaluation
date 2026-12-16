@@ -6,6 +6,7 @@ env/
 
 # Python caches
 __pycache__/
+*.pyc
 *.py[cod]
 .pytest_cache/
 .ipynb_checkpoints/
@@ -20,18 +21,12 @@ __pycache__/
 
 # Downloaded datasets and patient images
 data/
-datasets/
-images/
-CheXpert/
-CheXlocalize/
 *.dcm
 
 # Trained / pretrained model files
 *.pth
 *.pt
 *.ckpt
-*.safetensors
-*.onnx
 checkpoints/
 
 # Allow generated experimental results
@@ -47,6 +42,7 @@ results/**/high_low_metrics.csv
 results/**/macro_metrics.csv
 results/**/per_class_metrics.csv
 results/**/per_image_metrics.csv
+results/**/deletion_curves.csv
 
 # Large experiment logs
 logs/

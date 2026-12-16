@@ -1,4 +1,4 @@
-"""Inspect the actual selected checkpoint and export classifier plots."""
+#Inspect the actual selected checkpoint and export classifier plots.
 import argparse
 from pathlib import Path
 import json
@@ -65,8 +65,13 @@ def main():
     if len(eligible) < 4: # Need at least 4 classes so that it is possible to visualise saliency performance on best and worst classes
         raise ValueError('Need at least four eligible classes with valid AUROC')
     
-    focus = {'checkpoint_epoch': epoch, 'selection_mean_auroc': float(row['mean_auc']),
-             'high': eligible.head(2).index.tolist(), 'low': eligible.tail(2).index.tolist()}
+    focus = {
+        'checkpoint_epoch': epoch,
+        'selection_mean_auroc': float(row['mean_auc']),
+        'high': eligible.head(2).index.tolist(),
+        'low': eligible.tail(2).index.tolist()
+    }
+
     (args.output_dir / 'focus_classes.json').write_text(json.dumps(focus, indent=2), encoding='utf-8') # Store information about the target classes for closer investigation
 
     print(metrics[['epoch', 'train_loss', 'val_loss', 'mean_auc']].to_string(index=False))
@@ -79,24 +84,44 @@ def main():
         (['mean_auc'], ['Five-class mean AUROC'], 'Internal validation AUROC', 'validation_auroc.png'),
     ]:
         fig, ax = plt.subplots(figsize=(8, 4.5), layout='constrained') # Create subplot
+
         for c, label in zip(columns, labels):
             ax.plot(metrics['epoch'], metrics[c], 'o-', label=label, linewidth=2)
+
         ax.axvline(epoch, linestyle='--', color='0.4', label=f'Best checkpoint (epoch {epoch})')
-        ax.set(xlabel='Epoch', ylabel=ylabel, xticks=metrics['epoch'])
-        if columns == ['mean_auc']: ax.set_ylim(0, 1)
-        ax.grid(alpha=.25); ax.legend(); fig.savefig(args.output_dir / filename, dpi=300); plt.close(fig)
+        ax.set(
+            xlabel='Epoch',
+            ylabel=ylabel,
+            xticks=metrics['epoch']
+        )
+
+        if columns == ['mean_auc']:
+            ax.set_ylim(0, 1)
+
+        ax.grid(alpha=.25); ax.legend()
+        fig.savefig(args.output_dir / filename, dpi=300)
+        plt.close(fig)
 
     ordered = ranking.dropna(subset=['validation_auroc']).sort_values('validation_auroc')
     fig, ax = plt.subplots(figsize=(9, 6), layout='constrained') # barplot for per-class auc
+
     bars = ax.barh(
         ordered['pathology'], 
         ordered['validation_auroc'],
         color=['#236b8e' if x else '#aeb7c2' for x in ordered['chexlocalize_eligible']])
+    
     ax.bar_label(bars, fmt='%.3f', padding=3, fontsize=8)
-    ax.axvline(.5, color='0.4', linestyle='--'); ax.set(xlim=(0, 1.08), xlabel='AUROC',
-        title=f'Internal validation: best checkpoint (epoch {epoch})')
+    ax.axvline(.5, color='0.4', linestyle='--')
+
+    ax.set(
+        xlim=(0, 1.08),
+        xlabel='AUROC',
+        title=f'Internal validation: best checkpoint (epoch {epoch})'
+    )
+
     ax.text(.99, .02, 'Blue: CheXlocalize-eligible', transform=ax.transAxes, ha='right', fontsize=9)
-    fig.savefig(args.output_dir / 'per_class_auroc.png', dpi=300); plt.close(fig)
+    fig.savefig(args.output_dir / 'per_class_auroc.png', dpi=300)
+    plt.close(fig)
 
 if __name__ == '__main__':
     main()
